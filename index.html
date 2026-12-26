@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZIC 珠海国际赛车场 · 弯道指南</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="k">赛道笔记 · Zhuhai International Circuit</span>
+    <h1>把 14 个弯，<em>一个一个</em>讲清楚</h1>
+    <p class="stats" id="stats"></p>
+  </div>
+  <div class="controls">
+    <div class="seg" id="modeSeg" role="tablist" aria-label="模式">
+      <button data-mode="novice" class="on">新手</button>
+      <button data-mode="pro">进阶</button>
+    </div>
+    <div class="seg" id="secSeg">
+      <button data-sec="0" class="on">全部</button>
+      <button data-sec="1">S1</button>
+      <button data-sec="2">S2</button>
+      <button data-sec="3">S3</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="mapcard">
+    <svg id="map" viewBox="0 0 1402 959" role="img" aria-label="ZIC 赛道平面图">
+      <path id="track" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <g id="spots"></g>
+    </svg>
+    <div class="maphint">点弯号看分解 · 骑行方向 顺时针 ↻</div>
+  </section>
+
+  <section class="list" id="list"></section>
+</main>
+
+<footer class="foot">
+  <p>数据：ZIC 官方 14 弯编号 · CTCC 车手逐弯讲解（腾讯体育）· 珠海本地公开资料。
+  所有速度/刹车点为<b>参考基准线</b>（按家用性能车标定），实际以你的车况、天气、教练与旗语为准；只在封闭赛道内练习。</p>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
