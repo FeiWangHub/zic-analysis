@@ -225,7 +225,7 @@
   scene.add(car);
 
   /* ---------- 状态与 HUD ---------- */
-  var state = { playing: false, t: 0, speed: 1, view: 'fp', started: false };
+  var state = { playing: false, t: 0, speed: 1, view: 'tv', started: false };
   var obCorner = $('#obCorner'), obSpeed = $('#obSpeed'), obDist = $('#obDist'), obTime = $('#obTime'), obPlay = $('#obPlay');
   var obLap = $('#obLap');
   if (obLap) obLap.textContent = fmtLap(sim.lap);
@@ -244,6 +244,8 @@
   function updateCamera() {
     var d = sim.atTime(state.t).dist;
     var p = pointAtDist(d);
+    var wantFov = state.view === 'fp' ? 72 : (state.view === 'chase' ? 66 : 60);
+    if (Math.abs(camera.fov - wantFov) > 0.01) { camera.fov = wantFov; camera.updateProjectionMatrix(); }
     if (state.view === 'chase') {
       var pb = pointAtDist(d - 7);
       camera.position.set(pb.x, 3.0, pb.z);
@@ -253,6 +255,19 @@
       car.position.set(p.x, 0.03, p.z);
       var tg = tangentAtDist(d);
       car.lookAt(p.x + tg.x, 0.03, p.z + tg.z);
+    } else if (state.view === 'tv') {
+      /* 第三人称：高位跟随（相当于赛道转播机位），看得见车与整段弯道 */
+      var back = 16, side = 5, high = 5.0;
+      var pb2 = pointAtDist(d - back);
+      var tb = tangentAtDist(d - back);
+      var nx = -tb.z, nz = tb.x;
+      camera.position.set(pb2.x + nx * side, high, pb2.z + nz * side);
+      var la2 = pointAtDist(d + 16);
+      camera.lookAt(la2.x, 0.6, la2.z);
+      car.visible = true;
+      car.position.set(p.x, 0.03, p.z);
+      var tg2 = tangentAtDist(d);
+      car.lookAt(p.x + tg2.x, 0.03, p.z + tg2.z);
     } else {
       camera.position.set(p.x, 1.2, p.z);
       var lk = pointAtDist(d + 25);
@@ -302,7 +317,8 @@
   });
   Array.prototype.forEach.call(document.querySelectorAll('#obView button'), function (b) {
     b.addEventListener('click', function () {
-      state.view = b.dataset.view === 'chase' ? 'chase' : 'fp';
+      var v = b.dataset.view;
+      state.view = (v === 'chase' || v === 'fp' || v === 'tv') ? v : 'tv';
       Array.prototype.forEach.call(document.querySelectorAll('#obView button'), function (x) { x.classList.toggle('on', x === b); });
     });
   });

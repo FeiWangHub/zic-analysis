@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>第一人称 · 3D 赛道跑圈 · ZIC Analysis</title>
-<meta name="description" content="ZIC Analysis 第一人称页：three.js 由赛道中心线生成 3D 赛道带，第一人称 / 追尾视角按参考速度模型自动跑一圈，HUD 显示弯号、速度、距离与估算圈时。">
+<title>3D 赛道跑圈 · ZIC Analysis</title>
+<meta name="description" content="ZIC Analysis 3D 跑圈页：three.js 由赛道中心线生成 3D 赛道带，第三人称 / 追尾 / 第一人称视角，0.25x–2x 倍速，按参考速度模型自动跑一圈，HUD 显示弯号、速度、距离与估算圈时。">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -25,12 +25,12 @@
   <div class="crumb">
     <a href="index.html">← 返回首页</a>
     <span>·</span>
-    <span>第一人称 · 3D 赛道跑圈</span>
+    <span>3D 赛道跑圈 · 视角与倍速</span>
   </div>
 
   <header class="ghead">
-    <span class="k">ZIC Analysis · 第一人称</span>
-    <h1>坐进车里，<em>跑一圈</em></h1>
+    <span class="k">ZIC Analysis · 3D 跑圈</span>
+    <h1>坐进车里，<em>慢下来</em>看一圈</h1>
     <p class="lead">3D 赛道由 200 点中心线（<code>assets/geo.js</code>）沿曲线生成一条 12 m 宽的封闭赛道带：没有真实地形和坡度，只是示意图。速度来自同一套参考模型（<a href="data.html">数据页</a>的 1D 剖面），按 sim 时间推进。</p>
   </header>
 
@@ -54,16 +54,19 @@
     <button type="button" class="btn primary" id="obPlay">▶ 开始</button>
     <button type="button" class="btn" id="obReset">↺ 重置</button>
     <div class="seg" id="obView" role="group" aria-label="视角">
-      <button type="button" data-view="fp" class="on">第一人称</button>
+      <button type="button" data-view="tv" class="on">第三人称</button>
       <button type="button" data-view="chase">追尾</button>
+      <button type="button" data-view="fp">第一人称</button>
     </div>
     <div class="seg" id="obSpd" role="group" aria-label="倍速">
+      <button type="button" data-spd="0.25">0.25x</button>
+      <button type="button" data-spd="0.5">0.5x</button>
       <button type="button" data-spd="1" class="on">x1</button>
       <button type="button" data-spd="2">x2</button>
     </div>
   </div>
   <p class="hint mobnote">手机上 3D 体验一般，建议用桌面浏览器看（手机上可横屏或改用 <a href="data.html">数据页</a> 的 2D 曲线与动画）。</p>
-  <p class="hint">操作：▶ 开始 / ⏸ 暂停 / ▶ 继续 · ↺ 重置 · 视角可在「第一人称（贴地 1.2 m）」与「追尾」之间切换 · x1 / x2 倍速。按参考模型估算单圈 <b id="obLap">—</b>。</p>
+  <p class="hint">操作：▶ 开始 / ⏸ 暂停 / ▶ 继续 · ↺ 重置 · 视角：第三人称（高位跟随）/ 追尾 / 第一人称（贴地 1.2 m）· 倍速：0.25x / 0.5x / x1 / x2（慢放看入弯顺序）。按参考模型估算单圈 <b id="obLap">—</b>。</p>
 </main>
 
 <footer class="foot">
