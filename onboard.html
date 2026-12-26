@@ -31,7 +31,7 @@
   <header class="ghead">
     <span class="k">ZIC Analysis · 3D 跑圈</span>
     <h1>坐进车里，<em>慢下来</em>看一圈</h1>
-    <p class="lead">3D 赛道由 200 点中心线（<code>assets/geo.js</code>）沿曲线生成一条 12 m 宽的封闭赛道带：没有真实地形和坡度，只是示意图。速度来自同一套参考模型（<a href="data.html">数据页</a>的 1D 剖面），按 sim 时间推进。</p>
+    <p class="lead">3D 赛道由 200 点中心线（<code>assets/geo.js</code>）沿曲线生成一条 12 m 宽的封闭赛道带：没有真实地形和坡度，只是示意图。速度来自同一套参考模型（<a href="data.html">数据页</a>的 1D 剖面），按 sim 时间推进；车按<b style="color:#ffd24a">推荐走线（外—内—外）</b>跑（黄线），不再贴着中心线。</p>
   </header>
 
   <div class="disc-box">
@@ -47,7 +47,7 @@
       <div class="h"><b>圈时 / 估算单圈</b><span><span id="obTime">0:00.0 / —</span></span></div>
     </div>
     <div class="obmsg" id="obmsg" hidden></div>
-    <div class="obhint">3D 示意 · 非真实地形/坡度 · 速度=参考模型</div>
+    <div class="obhint">3D 示意 · 非真实地形/坡度 · 速度=参考模型 · 黄线=推荐走线</div>
   </div>
 
   <div class="obbtns">
@@ -79,6 +79,7 @@
 <script src="assets/geo.js"></script>
 <script src="assets/sim.js"></script>
 <script src="assets/vendor/three.min.js"></script>
+<script src="assets/racingline.js"></script>
 <script src="onboard.js"></script>
 <script>
 document.querySelectorAll('.navprint').forEach(function(b){b.addEventListener('click',function(){window.print();});});

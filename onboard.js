@@ -87,6 +87,22 @@
   }
   function pointAtDist(d) { return curve.getPointAt(uAtDist(d)); }
   function tangentAtDist(d) { return curve.getTangentAt(uAtDist(d)).normalize(); }
+  /* ---------- 推荐走线（外—内—外）：lateral offset（米，+ = 行进方向右侧） ---------- */
+  var RL = window.ZIC_RACING || null;
+  function racingOffset(d) {
+    if (!RL) return 0;
+    var x = ((d / RL.step) % RL.n + RL.n) % RL.n;
+    var i0 = Math.floor(x), i1 = (i0 + 1) % RL.n, f = x - i0;
+    return RL.offsets[i0] * (1 - f) + RL.offsets[i1] * f;
+  }
+  function pointOnLine(d) {
+    var p = pointAtDist(d).clone();
+    var tg = tangentAtDist(d);
+    var off = racingOffset(d);
+    p.x += -tg.z * off;
+    p.z += tg.x * off;
+    return p;
+  }
   function fracToDist(frac) { return frac * METERS; }
 
   /* ---------- 赛道带 / 白线 / 起终点格纹 ---------- */
@@ -127,6 +143,25 @@
   // 两侧白线（宽 0.3 m，靠内侧 0.5 m）
   scene.add(ribbon(HALF_W - 0.35, HALF_W - 0.65, 0.05, 0xdbe7f3));
   scene.add(ribbon(-HALF_W + 0.65, -HALF_W + 0.35, 0.05, 0xdbe7f3));
+
+  // 推荐走线（外—内—外）：路面上的细黄线，车沿它跑
+  (function () {
+    if (!window.ZIC_RACING) return;
+    var N = 600, pos = [], idx = [];
+    for (var i = 0; i <= N; i++) {
+      var d = METERS * i / N;
+      var p = pointOnLine(d), tg = tangentAtDist(d);
+      var n = new THREE.Vector3().crossVectors(tg, UP).normalize();
+      var y = 0.06, hw = 0.16;
+      var a = p.clone().addScaledVector(n, hw), b = p.clone().addScaledVector(n, -hw);
+      pos.push(a.x, y, a.z, b.x, y, b.z);
+    }
+    for (i = 0; i < N; i++) { var a0 = i * 2, b0 = a0 + 1, c0 = a0 + 2, d0 = a0 + 3; idx.push(a0, c0, b0, b0, c0, d0); }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setIndex(idx); geo.computeVertexNormals();
+    scene.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xffd24a, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })));
+  })();
 
   // 路边标杆（每 40 m 一根，红白相间）：给第一人称提供速度参照
   (function () {
@@ -243,13 +278,13 @@
 
   function updateCamera() {
     var d = sim.atTime(state.t).dist;
-    var p = pointAtDist(d);
+    var p = pointOnLine(d);
     var wantFov = state.view === 'fp' ? 72 : (state.view === 'chase' ? 66 : 60);
     if (Math.abs(camera.fov - wantFov) > 0.01) { camera.fov = wantFov; camera.updateProjectionMatrix(); }
     if (state.view === 'chase') {
-      var pb = pointAtDist(d - 7);
+      var pb = pointOnLine(d - 7);
       camera.position.set(pb.x, 3.0, pb.z);
-      var la = pointAtDist(d + 8);
+      var la = pointOnLine(d + 8);
       camera.lookAt(la.x, 1.1, la.z);
       car.visible = true;
       car.position.set(p.x, 0.03, p.z);
@@ -258,11 +293,11 @@
     } else if (state.view === 'tv') {
       /* 第三人称：高位跟随（相当于赛道转播机位），看得见车与整段弯道 */
       var back = 16, side = 5, high = 5.0;
-      var pb2 = pointAtDist(d - back);
+      var pb2 = pointOnLine(d - back);
       var tb = tangentAtDist(d - back);
       var nx = -tb.z, nz = tb.x;
       camera.position.set(pb2.x + nx * side, high, pb2.z + nz * side);
-      var la2 = pointAtDist(d + 16);
+      var la2 = pointOnLine(d + 16);
       camera.lookAt(la2.x, 0.6, la2.z);
       car.visible = true;
       car.position.set(p.x, 0.03, p.z);
@@ -270,7 +305,7 @@
       car.lookAt(p.x + tg2.x, 0.03, p.z + tg2.z);
     } else {
       camera.position.set(p.x, 1.2, p.z);
-      var lk = pointAtDist(d + 25);
+      var lk = pointOnLine(d + 25);
       camera.lookAt(lk.x, 1.05, lk.z);
       car.visible = false;
     }
