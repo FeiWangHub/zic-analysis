@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数据 · 速度–距离曲线 · ZIC Analysis</title>
+<meta name="description" content="ZIC Analysis 数据页：4.319 km 一圈的估算速度–距离曲线（D3）、单圈/最高/最低/平均速度 KPI、hover 读数、点弯号跳弯卡、跑一圈动画。参考模型，非实测。">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="hide-pro">
+<nav class="nav nav-page" aria-label="站点导航">
+  <div class="navin">
+    <a class="brandmark" href="index.html">ZIC<span>Analysis</span></a>
+    <div class="navlinks">
+      <a href="index.html">首页</a>
+      <a href="guide.html">赛道日指南</a>
+      <a href="data.html" class="on" aria-current="page">数据</a>
+      <a href="onboard.html">第一人称</a>
+      <button type="button" class="navprint">打印</button>
+    </div>
+  </div>
+</nav>
+
+<main class="page">
+  <div class="crumb">
+    <a href="index.html">← 返回首页</a>
+    <span>·</span>
+    <span>数据 · 速度–距离曲线</span>
+  </div>
+
+  <header class="ghead">
+    <span class="k">ZIC Analysis · 数据</span>
+    <h1>一圈的<em>速度–距离</em>曲线</h1>
+    <p class="lead">把 4.319 km 摊平成一条横轴：曲线陡降 = 刹车，谷底 = 弯心，上升斜率 = 出弯加速。数值由 1D 参考模型实时算出（加速 0.32 g / 刹车 0.85 g，5 m 采样），不是实测。</p>
+  </header>
+
+  <div class="disc-box">
+    <b>参考模型，非实测；速度上限为估计值，按家用性能车标定</b>（约 200 hp）。模型只在弯心施加速度上限、直道设极速上限，未计坡度、风、轮胎与驾驶技术差异；一切以现场教练与实测为准。
+  </div>
+
+  <div class="kpis" id="kpis">
+    <div class="kpi"><b>估算单圈</b><span class="v" id="kpiLap">—</span><em>参考模型 · 4.319 km</em></div>
+    <div class="kpi"><b>最高速</b><span class="v" id="kpiTop">—</span><em>主直道末端</em></div>
+    <div class="kpi"><b>最低速</b><span class="v" id="kpiMin">—</span><em>T7 / T11 发卡</em></div>
+    <div class="kpi"><b>平均速度</b><span class="v" id="kpiAvg">—</span><em>全程 距离 ÷ 时间</em></div>
+  </div>
+
+  <section class="gcard" aria-label="速度–距离曲线">
+    <div class="ctrlrow">
+      <div class="seg" id="modeSeg2" role="group" aria-label="读数模式">
+        <button type="button" data-mode="novice" class="on">新手</button>
+        <button type="button" data-mode="pro">进阶</button>
+      </div>
+      <button type="button" class="btn" id="lblToggle" aria-pressed="true">弯号：显示</button>
+      <button type="button" class="btn primary" id="playBtn">▶ 跑一圈</button>
+      <div class="seg" id="spdSeg" role="group" aria-label="播放倍速">
+        <button type="button" data-spd="1" class="on">x1</button>
+        <button type="button" data-spd="2">x2</button>
+        <button type="button" data-spd="4">x4</button>
+      </div>
+      <button type="button" class="btn" id="replayBtn">↺ 重播</button>
+    </div>
+    <div class="chartwrap" id="chartWrap">
+      <svg id="chart" role="img" aria-label="速度–距离曲线：横轴圈距 0–4319 米，纵轴速度 km/h，14 个弯位标出弯号与弯心速度"></svg>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+    <div class="chartlegend" aria-label="图例">
+      <span><i class="cl cy"></i>模型速度</span>
+      <span><i class="cl am"></i>弯心速度点</span>
+      <span><i class="cl ln"></i>弯位竖线</span>
+      <span class="proonly"><i class="cl rd"></i>刹车区</span>
+      <span class="proonly"><i class="cl gr"></i>出弯加速段</span>
+    </div>
+    <p class="hint">悬停 / 触摸曲线看 距离 · 速度 · 当前弯；点顶部弯号跳到首页对应弯卡；「进阶」多显示刹车区、弯心速度与出弯加速段。</p>
+  </section>
+
+  <div class="datagrid">
+    <section class="gcard mapcard2" aria-label="赛道动画">
+      <h2>动画 · 跑一圈 <small>圆点按模型速度前进</small></h2>
+      <svg id="dmap" viewBox="0 0 1402 959" role="img" aria-label="ZIC 赛道平面图，圆点按速度模型跑圈">
+        <path id="dmTrack" class="trk"></path>
+        <g id="dmSpots"></g>
+        <g id="dmDot"><circle class="dotglow" r="30"></circle><circle class="dot" r="16"></circle></g>
+      </svg>
+    </section>
+
+    <section class="gcard" aria-label="实时读数">
+      <h2>实时读数 <small id="liveState">未开始</small></h2>
+      <div class="live"><b>当前弯</b><span class="lv" id="animCorner">—</span></div>
+      <div class="live"><b>当前速度</b><span class="lv"><span id="animSpeed">—</span><small>km/h</small></span></div>
+      <div class="live"><b>当前圈时</b><span class="lv sm" id="animTime">0:00.00</span></div>
+      <div class="live"><b>圈距</b><span class="lv sm" id="animDist">0 m</span></div>
+      <div class="pbar"><i id="animBar"></i></div>
+      <div class="readcard">
+        <b>怎么读这张图</b>
+        <ul>
+          <li><b>刹车段</b> = 曲线陡降：从直道末端掉到弯心速度。</li>
+          <li><b>apex</b> = 谷底：弯心最低速度（参考上限）。</li>
+          <li><b>出弯</b> = 上升斜率：越早开油，斜率越早转正。</li>
+          <li><b>直道</b> = 顶部平台：主直道 ≈250 km/h、T10→T11 ≈200 km/h 封顶。</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <p class="src">参考车型：约 200 hp 家用性能车 · 加速 0.32 g · 刹车 0.85 g · 5 m 采样 · 整圈 4.319 km · 14 弯。弯心参考速度 T1 110 / T2 125 / T3 160 / T4 92 / T5 140 / T6 150 / T7 64 / T8 110 / T9 78 / T10 80 / T11 64 / T12 95 / T13 130 / T14 132 km/h。</p>
+  <p class="disc"><b>免责声明</b>：本页为<b>参考模型，非实测</b>；速度上限为估计值，未计坡度 / 风 / 轮胎差异；以现场教练与实测为准；只在封闭赛道内练习。</p>
+  <p class="copy">ZIC Analysis · 无构建静态站 · <a href="index.html">首页</a> · <a href="guide.html">赛道日指南</a> · <a href="onboard.html">第一人称</a></p>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/geo.js"></script>
+<script src="assets/vendor/d3.min.js"></script>
+<script src="assets/sim.js"></script>
+<script src="speed.js"></script>
+<script>document.querySelectorAll('.navprint').forEach(function(b){b.addEventListener('click',function(){window.print();});});</script>
+</body>
+</html>

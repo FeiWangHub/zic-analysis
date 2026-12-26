@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第一人称 · 3D 赛道跑圈 · ZIC Analysis</title>
+<meta name="description" content="ZIC Analysis 第一人称页：three.js 由赛道中心线生成 3D 赛道带，第一人称 / 追尾视角按参考速度模型自动跑一圈，HUD 显示弯号、速度、距离与估算圈时。">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="nav nav-page" aria-label="站点导航">
+  <div class="navin">
+    <a class="brandmark" href="index.html">ZIC<span>Analysis</span></a>
+    <div class="navlinks">
+      <a href="index.html">首页</a>
+      <a href="guide.html">赛道日指南</a>
+      <a href="data.html">数据</a>
+      <a href="onboard.html" class="on" aria-current="page">第一人称</a>
+      <button type="button" class="navprint">打印</button>
+    </div>
+  </div>
+</nav>
+
+<main class="page wide">
+  <div class="crumb">
+    <a href="index.html">← 返回首页</a>
+    <span>·</span>
+    <span>第一人称 · 3D 赛道跑圈</span>
+  </div>
+
+  <header class="ghead">
+    <span class="k">ZIC Analysis · 第一人称</span>
+    <h1>坐进车里，<em>跑一圈</em></h1>
+    <p class="lead">3D 赛道由 200 点中心线（<code>assets/geo.js</code>）沿曲线生成一条 12 m 宽的封闭赛道带：没有真实地形和坡度，只是示意图。速度来自同一套参考模型（<a href="data.html">数据页</a>的 1D 剖面），按 sim 时间推进。</p>
+  </header>
+
+  <div class="disc-box">
+    <b>3D 由中心线示意生成，非真实地形/坡度；速度来自参考模型（非实测）</b>。弯心速度、直道极速都是按约 200 hp 家用性能车标定的估计值；以现场教练与实测为准。
+  </div>
+
+  <div class="obwrap" id="obwrap">
+    <canvas id="obcanvas" aria-label="3D 赛道视图"></canvas>
+    <div class="obhud" id="obhud">
+      <div class="h"><b>弯号</b><span id="obCorner">—</span></div>
+      <div class="h"><b>速度</b><span><span id="obSpeed">—</span><small>km/h</small></span></div>
+      <div class="h"><b>距离</b><span id="obDist">0 m</span></div>
+      <div class="h"><b>圈时 / 估算单圈</b><span><span id="obTime">0:00.0 / —</span></span></div>
+    </div>
+    <div class="obmsg" id="obmsg" hidden></div>
+    <div class="obhint">3D 示意 · 非真实地形/坡度 · 速度=参考模型</div>
+  </div>
+
+  <div class="obbtns">
+    <button type="button" class="btn primary" id="obPlay">▶ 开始</button>
+    <button type="button" class="btn" id="obReset">↺ 重置</button>
+    <div class="seg" id="obView" role="group" aria-label="视角">
+      <button type="button" data-view="fp" class="on">第一人称</button>
+      <button type="button" data-view="chase">追尾</button>
+    </div>
+    <div class="seg" id="obSpd" role="group" aria-label="倍速">
+      <button type="button" data-spd="1" class="on">x1</button>
+      <button type="button" data-spd="2">x2</button>
+    </div>
+  </div>
+  <p class="hint mobnote">手机上 3D 体验一般，建议用桌面浏览器看（手机上可横屏或改用 <a href="data.html">数据页</a> 的 2D 曲线与动画）。</p>
+  <p class="hint">操作：▶ 开始 / ⏸ 暂停 / ▶ 继续 · ↺ 重置 · 视角可在「第一人称（贴地 1.2 m）」与「追尾」之间切换 · x1 / x2 倍速。按参考模型估算单圈 <b id="obLap">—</b>。</p>
+</main>
+
+<footer class="foot">
+  <p class="src">3D 由中心线（<code>assets/geo.js</code>，200 点 · SVG 1402×959 坐标 · 整圈 4.319 km）生成：CatmullRom 闭合曲线 → 12 m 宽赛道带 + 两侧白线 + 起终点格纹 + 弯号标签；地面网格与淡雾为示意。</p>
+  <p class="disc"><b>免责声明</b>：本页 3D 为<b>中心线示意生成，非真实地形/坡度</b>；速度来自<b>参考模型，非实测</b>；以现场教练与实测为准；只在封闭赛道内练习。</p>
+  <p class="copy">ZIC Analysis · 无构建静态站 · <a href="index.html">首页</a> · <a href="guide.html">赛道日指南</a> · <a href="data.html">数据</a></p>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/geo.js"></script>
+<script src="assets/sim.js"></script>
+<script src="assets/vendor/three.min.js"></script>
+<script src="onboard.js"></script>
+<script>
+document.querySelectorAll('.navprint').forEach(function(b){b.addEventListener('click',function(){window.print();});});
+</script>
+</body>
+</html>
