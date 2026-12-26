@@ -334,11 +334,78 @@
     }
     updateCamera();
     updateHud();
+    audioUpdate();
     renderer.render(scene, camera);
   }
 
+  /* ---------- 音效（Web Audio 合成，无外部音频文件） ---------- */
+  var audio = { ctx: null, on: false };
+  function initAudio() {
+    if (audio.ctx) return true;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    var ctx = audio.ctx = new AC();
+    var master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+    // 引擎：锯齿 + 方波 → 低通
+    var o1 = ctx.createOscillator(); o1.type = 'sawtooth';
+    var o2 = ctx.createOscillator(); o2.type = 'square';
+    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700; lp.Q.value = 1.1;
+    var eg = ctx.createGain(); eg.gain.value = 0;
+    o1.connect(lp); o2.connect(lp); lp.connect(eg); eg.connect(master);
+    o1.start(); o2.start();
+    // 胎噪：白噪声 → 带通
+    var len = (ctx.sampleRate * 1.5) | 0;
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    var noise = ctx.createBufferSource(); noise.buffer = buf; noise.loop = true;
+    var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = 5;
+    var ng = ctx.createGain(); ng.gain.value = 0;
+    noise.connect(bp); bp.connect(ng); ng.connect(master); noise.start();
+    audio.master = master; audio.o1 = o1; audio.o2 = o2; audio.lp = lp; audio.eg = eg; audio.ng = ng; audio.bp = bp;
+    return true;
+  }
+  function audioUpdate() {
+    if (!audio.ctx) return;
+    var t = audio.ctx.currentTime;
+    var s = sim.atTime(state.t);
+    var v = s.v / 3.6;                       // m/s
+    var on = audio.on && state.playing;
+    audio.master.gain.setTargetAtTime(on ? 0.45 : 0, t, 0.1);
+    if (!on) { audio.ng.gain.setTargetAtTime(0, t, 0.05); return; }
+    var f = 44 + v * 1.55;                    // Hz
+    audio.o1.frequency.setTargetAtTime(f, t, 0.04);
+    audio.o2.frequency.setTargetAtTime(f * 2.01, t, 0.04);
+    audio.lp.frequency.setTargetAtTime(420 + v * 20, t, 0.1);
+    audio.eg.gain.setTargetAtTime(0.13 + Math.min(0.16, v / 320), t, 0.1);
+    // 横向 G：用前后切线的夹角估曲率
+    var t1 = tangentAtDist(s.dist - 6), t2 = tangentAtDist(s.dist + 6);
+    var ang = Math.acos(Math.max(-1, Math.min(1, t1.dot(t2))));
+    var kappa = ang / 12;                     // 1/m
+    var latG = v * v * kappa / 9.81;
+    var sq = Math.max(0, Math.min(1, (latG - 0.85) / 0.9));
+    audio.ng.gain.setTargetAtTime(sq * 0.22, t, 0.06);
+    audio.bp.frequency.setTargetAtTime(950 + sq * 500, t, 0.15);
+  }
+  var obSound = $('#obSound');
+  function setSoundUi() {
+    if (!obSound) return;
+    obSound.textContent = audio.on ? '🔊 音效开' : '🔇 音效';
+    obSound.setAttribute('aria-pressed', audio.on ? 'true' : 'false');
+    obSound.classList.toggle('primary', false);
+  }
+  if (obSound) obSound.addEventListener('click', function () {
+    audio.on = !audio.on;
+    if (audio.on) { if (initAudio() && audio.ctx.state === 'suspended') audio.ctx.resume(); }
+    try { localStorage.setItem('zic_sound', audio.on ? '1' : '0'); } catch (e) {}
+    setSoundUi();
+  });
+  try { if (localStorage.getItem('zic_sound') === '1') { audio.on = true; } } catch (e) {}
+  setSoundUi();
+
   /* ---------- 按钮 ---------- */
   obPlay.addEventListener('click', function () {
+    if (audio.on) { if (initAudio() && audio.ctx.state === 'suspended') audio.ctx.resume(); }
     if (state.playing) { state.playing = false; }
     else {
       if (state.t >= sim.lap) state.t = 0;
