@@ -3,45 +3,91 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ZIC 珠海国际赛车场 · 弯道指南</title>
+<title>ZIC Analysis · 珠海国际赛车场弯道指南</title>
+<meta name="description" content="ZIC Analysis：珠海国际赛车场（4.319 km · 14 弯 · 顺时针）逐弯讲解。新手 / 进阶两套笔记、可点赛道图、我的练习记录、赛道日指南与打印速查卡。">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="hide-pro">
+<nav class="nav" aria-label="站点导航">
+  <div class="navin">
+    <a class="brandmark" href="index.html">ZIC<span>Analysis</span></a>
+    <div class="navlinks">
+      <a href="index.html" class="on" aria-current="page">首页</a>
+      <a href="guide.html">赛道日指南</a>
+      <button type="button" class="navprint">打印</button>
+    </div>
+  </div>
+</nav>
+
 <header class="top">
   <div class="brand">
-    <span class="k">赛道笔记 · Zhuhai International Circuit</span>
-    <h1>把 14 个弯，<em>一个一个</em>讲清楚</h1>
+    <span class="k">珠海国际赛车场 · 弯道指南</span>
+    <h1>ZIC <em>Analysis</em></h1>
+    <p class="tag">把 14 个弯，一个一个讲清楚</p>
     <p class="stats" id="stats"></p>
   </div>
   <div class="controls">
     <div class="seg" id="modeSeg" role="tablist" aria-label="模式">
-      <button data-mode="novice" class="on">新手</button>
-      <button data-mode="pro">进阶</button>
+      <button data-mode="novice" class="on" type="button">新手</button>
+      <button data-mode="pro" type="button">进阶</button>
     </div>
-    <div class="seg" id="secSeg">
-      <button data-sec="0" class="on">全部</button>
-      <button data-sec="1">S1</button>
-      <button data-sec="2">S2</button>
-      <button data-sec="3">S3</button>
+    <div class="seg" id="secSeg" aria-label="分段">
+      <button data-sec="0" class="on" type="button">全部</button>
+      <button data-sec="1" type="button">S1</button>
+      <button data-sec="2" type="button">S2</button>
+      <button data-sec="3" type="button">S3</button>
     </div>
+    <button class="btn printbtn" id="printBtn" type="button">🖨 打印速查卡</button>
   </div>
 </header>
 
 <main class="wrap">
   <section class="mapcard">
-    <svg id="map" viewBox="0 0 1402 959" role="img" aria-label="ZIC 赛道平面图">
+    <svg id="map" viewBox="0 0 1402 959" role="img" aria-label="ZIC 赛道平面图：顺时针，14 个弯，主直道在下方，起终点线在主直道末端">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,0 L10,5 L0,10 Z" fill="#ffb020"/>
+        </marker>
+        <pattern id="chk" width="8" height="8" patternUnits="userSpaceOnUse">
+          <rect width="8" height="8" fill="#e6eef8"/>
+          <rect width="4" height="4" fill="#0a0f16"/>
+          <rect x="4" y="4" width="4" height="4" fill="#0a0f16"/>
+        </pattern>
+      </defs>
       <path id="track" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <g id="dirs" aria-hidden="true">
+        <path d="M 410,885 L 318,885" marker-end="url(#arrow)"/>
+        <path d="M 198,686 L 264,629" marker-end="url(#arrow)"/>
+      </g>
+      <g id="sf" aria-hidden="true">
+        <rect x="543" y="858" width="18" height="54" fill="url(#chk)" stroke="#e6eef8" stroke-width="2"/>
+        <text x="551" y="940" class="maplbl">起终点</text>
+        <text x="232" y="940" class="maplbl">主直道 ≈900 m</text>
+      </g>
       <g id="spots"></g>
     </svg>
-    <div class="maphint">点弯号看分解 · 骑行方向 顺时针 ↻</div>
+    <div class="legend" aria-label="图例">
+      <span><i class="lg d"></i>红圈 = 难度 5：T4 左 90° 重刹 · T7 180° 右发卡 · T11 下坡右发卡</span>
+      <span><i class="lg s"></i>黄圈 = 当前选中（点弯号跳转并定位到卡片）</span>
+      <span><i class="lg"></i>蓝圈 = 其他弯（数字 = 弯号）</span>
+      <span><i class="lg ln"></i>箭头 = 行驶方向（顺时针）</span>
+      <span><i class="lg ck"></i>黑白格 = 起终点线</span>
+    </div>
+    <div class="plegend">深灰圈 = 难度 5（T4 / T7 / T11）· 蓝灰圈 = 其他弯（数字为弯号）· 箭头 = 行驶方向（顺时针）· 黑白格 = 起终点线</div>
+    <div class="jumpbar" id="jumpBar" role="group" aria-label="弯号快速跳转"></div>
+    <div class="maphint">点弯号看分解 · 行驶方向 顺时针 ↻</div>
   </section>
 
-  <section class="list" id="list"></section>
+  <div class="col">
+    <section class="summary" id="noteSummary" aria-label="我的练习"></section>
+    <section class="list" id="list"></section>
+  </div>
 </main>
 
 <footer class="foot">
-  <p>数据：ZIC 官方 14 弯编号 · CTCC 车手逐弯讲解（腾讯体育）· 珠海本地公开资料。
-  所有速度/刹车点为<b>参考基准线</b>（按家用性能车标定），实际以你的车况、天气、教练与旗语为准；只在封闭赛道内练习。</p>
+  <p class="src">数据来源：ZIC 官方 14 弯编号 · CTCC 车手逐弯讲解（腾讯体育）· 公开资料整理。赛道：4.319 km · 14 弯（右 10 / 左 4）· 顺时针 · 落差 11–12 m · 主直道 ≈900 m · T10→T11 ≈500 m。</p>
+  <p class="disc"><b>免责声明</b>：所有速度、刹车点均为<b>参考基准线</b>（按家用性能车标定），以现场教练与旗语为准；只在封闭赛道内练习；刹不住请直线进缓冲区，不要硬转。</p>
+  <p class="copy">ZIC Analysis · 无构建静态站 · <a href="guide.html">赛道日指南</a></p>
 </footer>
 
 <script src="assets/data.js"></script>
