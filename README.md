@@ -72,3 +72,4 @@ python3 -m http.server 8080
 
 - v2.1：onboard 增加「第三人称（高位跟随）」视角（默认）+ 0.25x / 0.5x 倍速
 - v2.2：车按**推荐走线（外—内—外）**跑（`assets/racingline.js`，路面黄线）；新增 🔇 音效开关（Web Audio 合成引擎声 + 胎噪，无音频文件）
+- v2.3：onboard 音效完善（Web Audio 引擎声随速度、胎噪随横向 G，🔊 开关可静音）
